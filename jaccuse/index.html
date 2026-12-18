@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>J'ACCUSE! — A Mystery of Intrigue</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e6a817">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="J'ACCUSE!">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#1a0800;--paper:#f4e4c1;--cream:#fdf6e8;--parchment:#ede0c4;
+  --red:#b8251a;--crimson:#8b0000;--gold:#d4941a;--amber:#e6a817;
+  --dark:#0e0700;--charcoal:#1a0e08;--smoke:#7a6548;--fog:#c4a97a;
+  --forest:#2a5c3e;--navy:#1a2e4a;--shadow:rgba(0,0,0,0.5);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-top:env(safe-area-inset-top,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--dark);}
+body{font-family:'Crimson Text',Georgia,serif;color:var(--ink);touch-action:manipulation;-webkit-font-smoothing:antialiased;}
+
+/* Grain overlay */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0.04;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+.screen{display:none;position:fixed;inset:0;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ══ TITLE SCREEN ══ */
+#title-screen{
+  align-items:center;justify-content:flex-start;overflow-y:auto;
+  background:radial-gradient(ellipse 90% 70% at 50% 25%,#3a1500,#1c0800 55%,#060200 100%);
+  padding-top:calc(var(--safe-top) + 16px);
+  padding-bottom:calc(var(--safe-bottom) + 24px);
+}
+#rain-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.12;}
+.title-inner{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;
+  gap:0;width:100%;max-width:420px;padding:0 20px;
+  animation:fadeUp 0.7s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+
+.t-eyebrow{font-family:'Bebas Neue',cursive;font-size:0.75rem;letter-spacing:0.4em;color:var(--amber);opacity:0.6;text-transform:uppercase;margin-bottom:6px;}
+.t-lamp{font-size:3rem;animation:swing 5s ease-in-out infinite;transform-origin:top center;display:block;filter:drop-shadow(0 0 16px rgba(230,168,23,0.5));margin-bottom:4px;}
+@keyframes swing{0%,100%{transform:rotate(-10deg);}50%{transform:rotate(10deg);}}
+.t-title{font-family:'Playfair Display',Georgia,serif;font-size:clamp(5rem,22vw,7rem);font-weight:900;font-style:italic;color:var(--gold);text-shadow:3px 3px 0 var(--crimson),6px 6px 0 rgba(0,0,0,0.5);letter-spacing:-2px;line-height:0.9;margin:-6px 0 0;}
+.t-rule{width:85%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:10px 0 8px;}
+.t-sub{font-style:italic;font-size:clamp(0.9rem,3.5vw,1.1rem);color:var(--paper);opacity:0.7;letter-spacing:0.06em;}
+.t-cat{font-size:clamp(3.5rem,14vw,5rem);animation:float 3s ease-in-out infinite;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));margin:8px 0;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-14px) rotate(3deg);}}
+.t-flavor{max-width:380px;text-align:center;color:var(--paper);font-size:clamp(0.85rem,3.5vw,0.97rem);line-height:1.8;opacity:0.82;background:rgba(0,0,0,0.35);padding:14px 18px;border:1px solid rgba(212,148,26,0.25);border-radius:4px;margin:4px 0;}
+.t-flavor strong{color:var(--amber);}
+.t-stats{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-family:'Bebas Neue',cursive;font-size:0.88rem;letter-spacing:0.15em;color:var(--fog);margin:10px 0 6px;}
+.t-stat span{color:var(--amber);}
+.btn-start{
+  font-family:'Bebas Neue',cursive;font-size:1.6rem;letter-spacing:0.2em;
+  background:var(--crimson);color:#fff;border:3px solid var(--gold);
+  padding:14px 44px;cursor:pointer;border-radius:4px;
+  box-shadow:5px 5px 0 rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.1);
+  transition:all 0.12s;margin-top:12px;text-transform:uppercase;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-start:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(0,0,0,0.5);}
+
+/* ══ GAME SCREEN — 4 zones ══ */
+#game-screen{
+  height:100dvh;height:100vh;
+  background:var(--dark);overflow:hidden;
+}
+
+/* ZONE 1: HUD — tight single bar */
+#hud{
+  display:flex;align-items:center;
+  background:linear-gradient(180deg,#2a1a0a,#1a0e05);
+  height:calc(44px + var(--safe-top));
+  padding:calc(var(--safe-top) + 4px) 12px 4px;
+  color:var(--paper);gap:8px;
+  border-bottom:1.5px solid rgba(212,148,26,0.4);
+  flex-shrink:0;z-index:50;
+  box-shadow:0 2px 12px rgba(0,0,0,0.4);
+}
+.hud-brand{font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:0.1em;color:var(--gold);flex:0 0 auto;}
+.hud-div{width:1px;height:22px;background:rgba(255,255,255,0.1);flex-shrink:0;}
+.hud-spacer{flex:1;}
+.hud-timer-wrap{display:flex;align-items:center;gap:5px;}
+.hud-icon{font-size:0.9rem;opacity:0.6;}
+#timer-display{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:0.06em;color:var(--amber);line-height:1;min-width:3rem;text-align:center;}
+#timer-display.warn{color:#ff6b6b;animation:blink 0.5s infinite alternate;}
+@keyframes blink{from{opacity:1;}to{opacity:0.35};}
+.acc-row{display:flex;gap:4px;align-items:center;}
+.acc-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--gold);transition:all 0.3s;}
+.acc-dot.used{background:transparent;border-color:rgba(255,255,255,0.2);}
+.hud-nb-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;color:var(--fog);position:relative;transition:color 0.15s;-webkit-tap-highlight-color:transparent;}
+.hud-nb-btn:active{background:rgba(255,255,255,0.08);}
+.nb-badge{position:absolute;top:0;right:0;background:var(--red);color:#fff;font-size:0.5rem;width:12px;height:12px;border-radius:50%;display:none;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;}
+.nb-badge.on{display:flex;}
+
+/* ZONE 2: LOCATION STRIP — compact swipeable */
+#loc-strip-wrap{
+  flex-shrink:0;height:72px;
+  background:rgba(0,0,0,0.5);
+  border-bottom:1px solid rgba(212,148,26,0.2);
+  position:relative;overflow:hidden;
+}
+#loc-strip-wrap::before,#loc-strip-wrap::after{
+  content:'';position:absolute;top:0;bottom:0;width:24px;
+  background:linear-gradient(90deg,rgba(0,0,0,0.7),transparent);
+  z-index:2;pointer-events:none;
+}
+#loc-strip-wrap::after{left:auto;right:0;background:linear-gradient(-90deg,rgba(0,0,0,0.7),transparent);}
+#loc-strip{
+  display:flex;gap:6px;padding:6px 10px;height:100%;
+  overflow-x:auto;align-items:center;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+}
+#loc-strip::-webkit-scrollbar{display:none;}
+.loc-card{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:5px 8px;
+  background:rgba(255,255,255,0.04);
+  border:1.5px solid rgba(212,148,26,0.2);
+  border-radius:10px;cursor:pointer;
+  transition:all 0.15s;scroll-snap-align:start;
+  min-width:60px;position:relative;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.loc-card:active{transform:scale(0.93);}
+.loc-card.active{background:var(--gold);border-color:var(--gold);}
+.loc-card.visited::before{content:'✓';position:absolute;top:2px;right:4px;font-size:0.5rem;color:var(--forest);font-family:'Bebas Neue',cursive;}
+.loc-card.active.visited::before{color:var(--dark);}
+.lc-em{font-size:1.4rem;line-height:1;}
+.lc-name{font-family:'Bebas Neue',cursive;font-size:0.5rem;letter-spacing:0.06em;color:var(--fog);text-align:center;line-height:1.1;max-width:60px;word-break:break-word;}
+.loc-card.active .lc-name{color:var(--dark);}
+
+/* ZONE 3: SCENE — fills remaining height */
+#scene-wrap{
+  flex:1;min-height:0;
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+#scene-bg{position:absolute;inset:0;transition:background 0.4s ease;}
+#scene-content{
+  position:relative;z-index:1;
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:12px 16px 8px;overflow:hidden;
+}
+
+/* TAXI STATE */
+.taxi-scene{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;}
+.taxi-big{font-size:clamp(3.5rem,16vw,5rem);animation:idle 2.5s ease-in-out infinite;}
+@keyframes idle{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-10px) rotate(1deg);}}
+.taxi-msg{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.1rem,4.5vw,1.5rem);color:var(--paper);opacity:0.85;}
+.taxi-hint{font-size:clamp(0.75rem,2.8vw,0.88rem);color:var(--fog);opacity:0.6;}
+
+/* SUSPECT STATE */
+.suspect-scene{
+  width:100%;display:flex;flex-direction:column;
+  align-items:center;gap:6px;flex:1;
+  justify-content:center;
+}
+.sus-avatar{font-size:clamp(4rem,18vw,6.5rem);line-height:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6));animation:breathe 4s ease-in-out infinite;flex-shrink:0;}
+@keyframes breathe{0%,100%{transform:scale(1) rotate(-1.5deg);}50%{transform:scale(1.05) rotate(1.5deg);}}
+.sus-name{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:clamp(1.2rem,5.5vw,1.8rem);color:var(--paper);text-shadow:0 2px 8px rgba(0,0,0,0.7);text-align:center;line-height:1.1;}
+.sus-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.tag{font-family:'Bebas Neue',cursive;font-size:0.62rem;letter-spacing:0.12em;padding:3px 10px;border-radius:20px;flex-shrink:0;}
+.tag-place{background:var(--charcoal);color:var(--amber);}
+.tag-item{background:var(--gold);color:var(--dark);}
+.accused-banner{background:rgba(184,37,26,0.15);border:1px dashed var(--red);border-radius:6px;padding:6px 14px;color:var(--red);font-style:italic;font-size:clamp(0.75rem,2.8vw,0.88rem);text-align:center;line-height:1.4;max-width:300px;}
+
+/* CLUE OVERLAY — slides up from bottom of scene */
+#clue-overlay{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(0deg,rgba(14,7,0,0.98) 0%,rgba(14,7,0,0.9) 70%,transparent 100%);
+  padding:28px 16px 12px;
+  transform:translateY(100%);transition:transform 0.25s cubic-bezier(0.22,0.61,0.36,1);
+  z-index:10;pointer-events:none;
+}
+#clue-overlay.show{transform:translateY(0);pointer-events:auto;}
+.co-inner{background:rgba(253,246,232,0.06);border:1.5px solid rgba(212,148,26,0.4);border-radius:10px;padding:12px 14px 10px;position:relative;}
+.co-quote{font-family:Georgia,serif;font-size:2.5rem;color:var(--gold);opacity:0.35;position:absolute;top:-12px;left:10px;line-height:1;}
+.co-text{font-style:italic;font-size:clamp(0.88rem,3.5vw,1rem);color:var(--paper);line-height:1.65;padding-left:18px;}
+.co-speaker{font-size:0.68rem;color:var(--fog);margin-top:5px;text-align:right;font-family:'Bebas Neue',cursive;letter-spacing:0.1em;}
+
+/* ZONE 4: ACTIONS — bottom sheet, compact */
+#actions-bar{
+  flex-shrink:0;
+  background:linear-gradient(180deg,#1a0e08,#120a04);
+  border-top:1.5px solid rgba(212,148,26,0.3);
+  padding:8px 10px calc(8px + var(--safe-bottom));
+  z-index:20;
+  max-height:45vh;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;
+}
+#actions-bar::-webkit-scrollbar{display:none;}
+
+.actions-row{display:flex;gap:7px;margin-bottom:7px;}
+.action-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:11px 8px;border:none;border-radius:10px;cursor:pointer;
+  font-family:'Bebas Neue',cursive;font-size:clamp(0.82rem,3vw,0.95rem);
+  letter-spacing:0.08em;transition:all 0.12s;text-align:center;line-height:1.15;
+  -webkit-tap-highlight-color:transparent;
+}
+.action-btn:active{transform:scale(0.95);}
+.btn-accuse{background:linear-gradient(135deg,#b8251a,#8b0000);color:#fff;box-shadow:0 3px 10px rgba(184,37,26,0.35);}
+.btn-accuse:active{box-shadow:none;}
+.btn-zophie{background:linear-gradient(135deg,#5a3282,#3d1f60);color:#e8c3ff;box-shadow:0 3px 10px rgba(90,50,130,0.3);}
+.btn-taxi{background:rgba(255,255,255,0.06);color:var(--fog);border:1px solid rgba(255,255,255,0.12);}
+.btn-icon{font-size:1rem;line-height:1;flex-shrink:0;}
+
+/* Clue chips */
+.chips-label{font-family:'Bebas Neue',cursive;font-size:0.62rem;letter-spacing:0.2em;color:rgba(196,169,122,0.45);text-align:center;margin:2px 0 6px;display:flex;align-items:center;gap:6px;}
+.chips-label::before,.chips-label::after{content:'';flex:1;height:1px;background:rgba(212,148,26,0.15);}
+.clue-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.clue-chip{
+  display:flex;align-items:center;gap:4px;
+  padding:7px 11px;background:rgba(255,255,255,0.05);
+  border:1px solid rgba(212,148,26,0.2);border-radius:20px;
+  cursor:pointer;font-family:'Crimson Text',serif;font-style:italic;
+  font-size:clamp(0.78rem,3vw,0.88rem);color:var(--paper);opacity:0.85;
+  transition:all 0.12s;-webkit-tap-highlight-color:transparent;
+}
+.clue-chip:active{transform:scale(0.93);background:rgba(212,148,26,0.15);}
+.cc-em{font-size:0.95rem;line-height:1;}
+
+/* ══ NOTEBOOK DRAWER ══ */
+#nb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:199;}
+#nb-backdrop.open{display:block;}
+#notebook-drawer{
+  position:fixed;bottom:0;left:0;right:0;
+  height:72dvh;height:72vh;
+  background:var(--cream);border-top:3px solid var(--gold);
+  border-radius:18px 18px 0 0;
+  transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.22,0.61,0.36,1);
+  z-index:200;display:flex;flex-direction:column;
+  box-shadow:0 -10px 40px rgba(0,0,0,0.7);
+  padding-bottom:var(--safe-bottom);
+}
+#notebook-drawer.open{transform:translateY(0);}
+.nb-pull-bar{width:40px;height:4px;border-radius:2px;background:rgba(122,101,72,0.35);margin:10px auto 0;}
+.nb-header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid rgba(212,148,26,0.25);}
+.nb-title{font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:0.2em;color:var(--crimson);}
+.nb-close{background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--smoke);padding:2px 6px;}
+#nb-body{flex:1;overflow-y:auto;padding:10px 14px;background-image:repeating-linear-gradient(transparent,transparent 27px,#e2cf9e 27px,#e2cf9e 28px);scrollbar-width:thin;scrollbar-color:var(--gold) transparent;}
+#nb-body::-webkit-scrollbar{width:4px;}
+#nb-body::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px;}
+.nb-lbl{font-family:'Bebas Neue',cursive;font-size:0.68rem;letter-spacing:0.18em;color:var(--smoke);margin:4px 0 4px;}
+.known-chips{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px;}
+.kc{font-family:'Crimson Text',serif;font-size:0.72rem;padding:2px 8px;border-radius:10px;border:1px solid;}
+.kc.sus{background:rgba(139,0,0,0.08);border-color:var(--crimson);color:var(--crimson);}
+.kc.itm{background:rgba(42,92,62,0.08);border-color:var(--forest);color:var(--forest);}
+.nb-divider{font-family:'Bebas Neue',cursive;font-size:0.65rem;letter-spacing:0.18em;color:var(--smoke);border-top:1px solid rgba(122,101,72,0.35);padding-top:5px;margin:6px 0 4px;opacity:0.7;}
+.nb-entry{font-family:'Crimson Text',serif;font-size:0.82rem;color:var(--ink);line-height:1.55;margin-bottom:4px;padding:3px 0;border-bottom:1px dotted rgba(122,101,72,0.22);}
+.nb-entry .who{color:var(--crimson);font-weight:600;}
+.nb-entry .what{color:var(--navy);}
+.nb-entry.wrong{color:var(--red);opacity:0.75;}
+
+/* ══ ACCUSATION FLASH EFFECT ══ */
+.accuse-flash{position:fixed;inset:0;background:rgba(184,37,26,0.25);z-index:600;pointer-events:none;opacity:0;animation:aFlash 0.5s ease forwards;}
+@keyframes aFlash{0%{opacity:0;}30%{opacity:1;}100%{opacity:0;}}
+
+/* ══ MODAL ══ */
+#modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;padding:16px;}
+#modal-overlay.open{display:flex;}
+#modal-box{
+  background:var(--cream);border:3px solid var(--red);border-radius:6px;
+  padding:24px 20px;max-width:360px;width:100%;text-align:center;
+  box-shadow:8px 8px 0 rgba(0,0,0,0.5);
+  animation:popIn 0.18s ease;
+}
+@keyframes popIn{from{transform:scale(0.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-em{font-size:3.5rem;margin-bottom:6px;}
+.modal-title{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:1.8rem;color:var(--red);margin-bottom:8px;}
+.modal-body{font-size:0.93rem;line-height:1.65;color:var(--dark);margin-bottom:16px;}
+.modal-btns{display:flex;gap:10px;justify-content:center;}
+.mbtn{font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:0.1em;padding:10px 22px;border-radius:4px;cursor:pointer;border:2px solid var(--dark);transition:all 0.1s;-webkit-tap-highlight-color:transparent;}
+.mbtn:active{transform:scale(0.95);}
+.mbtn.confirm{background:var(--red);color:#fff;}
+.mbtn.cancel{background:#fff;color:var(--dark);}
+
+/* ══ END SCREEN ══ */
+#end-screen{
+  align-items:center;justify-content:center;
+  padding:24px 20px;padding-top:calc(var(--safe-top) + 24px);padding-bottom:calc(var(--safe-bottom) + 24px);
+  text-align:center;overflow-y:auto;
+}
+#end-screen.win{background:radial-gradient(ellipse 80% 60% at 50% 35%,#0d2b1a,#050f08 100%);}
+#end-screen.lose{background:radial-gradient(ellipse 80% 60% at 50% 35%,#2b0d0a,#0a0404 100%);}
+.end-inner{display:flex;flex-direction:column;align-items:center;gap:0;animation:fadeUp 0.6s ease both;}
+.end-emoji{font-size:clamp(4rem,16vw,5.5rem);animation:float 2s ease-in-out infinite;margin-bottom:6px;}
+.end-title{font-family:'Bebas Neue',cursive;font-size:clamp(2.8rem,12vw,5rem);letter-spacing:0.12em;color:var(--gold);text-shadow:3px 3px 0 rgba(0,0,0,0.5);}
+.end-sub{font-family:'Crimson Text',serif;font-style:italic;font-size:clamp(0.95rem,3.5vw,1.15rem);color:var(--paper);opacity:0.8;max-width:380px;line-height:1.7;margin:6px 0 12px;}
+.end-reveal{background:rgba(0,0,0,0.4);border:2px solid var(--gold);border-radius:6px;padding:16px 24px;margin-bottom:16px;color:var(--paper);max-width:380px;width:100%;}
+.er-label{font-size:0.72rem;opacity:0.5;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:6px;font-family:'Bebas Neue',cursive;}
+.er-culprit{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:clamp(1.3rem,5vw,1.8rem);color:var(--gold);margin-bottom:6px;}
+.er-detail{font-style:italic;font-size:clamp(0.85rem,3vw,0.98rem);line-height:1.7;opacity:0.85;}
+.er-detail strong{color:var(--amber);}
+
+/* ══ TOAST ══ */
+#toast{
+  position:fixed;bottom:calc(20px + var(--safe-bottom));left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--charcoal);color:var(--amber);
+  font-family:'Bebas Neue',cursive;font-size:0.95rem;letter-spacing:0.1em;
+  padding:9px 20px;border-radius:20px;border:2px solid var(--gold);
+  z-index:400;transition:transform 0.28s ease;pointer-events:none;
+  text-align:center;max-width:88vw;white-space:nowrap;
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* Pulse ring for accusation button — haptic-like visual cue */
+@keyframes pulseRing{0%{box-shadow:0 3px 10px rgba(184,37,26,0.35),0 0 0 0 rgba(184,37,26,0.4);}70%{box-shadow:0 3px 10px rgba(184,37,26,0.35),0 0 0 10px rgba(184,37,26,0);}100%{box-shadow:0 3px 10px rgba(184,37,26,0.35),0 0 0 0 rgba(184,37,26,0);}}
+.btn-accuse{animation:pulseRing 2s infinite;}
+
+/* DESKTOP REFINEMENTS (≥ 640px) */
+@media(min-width:640px){
+  #title-screen{justify-content:center;}
+  #loc-strip-wrap{height:80px;}
+  .loc-card{min-width:72px;}
+  .lc-em{font-size:1.5rem;}
+  .lc-name{font-size:0.55rem;}
+  .actions-row{max-width:480px;margin-left:auto;margin-right:auto;}
+  .clue-chips{max-width:500px;margin:0 auto;}
+  #actions-bar{max-height:38vh;}
+  .action-btn{font-size:0.96rem;}
+  .sus-avatar{font-size:clamp(5rem,12vw,7rem);}
+}
+</style>
+</head>
+<body>
+
+<canvas id="rain-canvas"></canvas>
+
+<!-- TITLE -->
+<div id="title-screen" class="screen active">
+  <div class="title-inner">
+    <div class="t-eyebrow">A Mathilde Camus Mystery</div>
+    <span class="t-lamp">🔦</span>
+    <div class="t-title">J'Accuse!</div>
+    <div class="t-rule"></div>
+    <div class="t-sub">A Mystery of Intrigue &amp; a Missing Cat</div>
+    <div class="t-cat">🐱</div>
+    <div class="t-flavor">
+      <strong>ZOPHIE THE CAT</strong> has been catnapped!<br>
+      You are the world-famous Detective <em>Mathilde Camus</em>.<br><br>
+      Visit 9 locations, interview suspects — some <strong>lie!</strong><br>
+      Cross-check clues, then shout <strong>J'ACCUSE!</strong> before time runs out.
+    </div>
+    <div class="t-stats">
+      <div class="t-stat">⏱ <span>5 min</span></div>
+      <div class="t-stat">⚖️ <span>3 accusals</span></div>
+      <div class="t-stat">🕵️ <span>9 suspects</span></div>
+    </div>
+    <button class="btn-start" onclick="startGame()">Begin Investigation</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen">
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-brand">🔍 J'Accuse!</div>
+    <div class="hud-div"></div>
+    <div class="hud-timer-wrap">
+      <span class="hud-icon">⏱</span>
+      <div id="timer-display">5:00</div>
+    </div>
+    <div class="hud-div"></div>
+    <div class="acc-row" id="acc-dots"></div>
+    <div class="hud-spacer"></div>
+    <button class="hud-nb-btn" onclick="openNotebook()">
+      <span class="nb-badge" id="nb-badge"></span>
+      <span style="font-size:1.1rem">📓</span>
+    </button>
+  </div>
+
+  <!-- LOCATION STRIP -->
+  <div id="loc-strip-wrap">
+    <div id="loc-strip"></div>
+  </div>
+
+  <!-- SCENE -->
+  <div id="scene-wrap">
+    <div id="scene-bg"></div>
+    <div id="scene-content"></div>
+    <div id="clue-overlay">
+      <div class="co-inner">
+        <div class="co-quote">"</div>
+        <div id="co-text" class="co-text"></div>
+        <div id="co-speaker" class="co-speaker"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div id="actions-bar">
+    <div id="actions-primary" class="actions-row"></div>
+    <div id="actions-clues"></div>
+  </div>
+
+</div>
+
+<!-- END SCREEN -->
+<div id="end-screen" class="screen">
+  <div class="end-inner">
+    <div class="end-emoji" id="end-emoji">🎉</div>
+    <div class="end-title" id="end-title">Case Closed!</div>
+    <div class="end-sub" id="end-sub"></div>
+    <div class="end-reveal" id="end-reveal"></div>
+    <button class="btn-start" onclick="location.reload()">Play Again</button>
+  </div>
+</div>
+
+<!-- NOTEBOOK DRAWER -->
+<div id="nb-backdrop" onclick="closeNotebook()"></div>
+<div id="notebook-drawer">
+  <div class="nb-pull-bar"></div>
+  <div class="nb-header">
+    <span class="nb-title">🗒 Detective's Notebook</span>
+    <button class="nb-close" onclick="closeNotebook()">✕</button>
+  </div>
+  <div id="nb-body">
+    <div class="nb-lbl">Suspects Met</div>
+    <div class="known-chips" id="kc-suspects"></div>
+    <div class="nb-lbl">Items Seen</div>
+    <div class="known-chips" id="kc-items"></div>
+    <div class="nb-divider" id="nb-div" style="display:none">— Clues —</div>
+    <div id="nb-entries"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div class="modal-em" id="m-em">⚖️</div>
+    <div class="modal-title" id="m-title">J'Accuse!</div>
+    <p class="modal-body" id="m-body"></p>
+    <div class="modal-btns">
+      <button class="mbtn confirm" id="m-confirm">Accuse!</button>
+      <button class="mbtn cancel" onclick="closeModal()">Wait…</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── RAIN ─────────────────────────────────────────────────────────────────────
+const rainCanvas=document.getElementById('rain-canvas');
+const rctx=rainCanvas.getContext('2d');
+let drops=[];
+function initRain(){
+  rainCanvas.width=window.innerWidth;rainCanvas.height=window.innerHeight;
+  drops=Array.from({length:60},()=>({x:Math.random()*rainCanvas.width,y:Math.random()*rainCanvas.height,len:6+Math.random()*14,speed:2.5+Math.random()*4,op:0.1+Math.random()*0.25}));
+}
+function drawRain(){
+  rctx.clearRect(0,0,rainCanvas.width,rainCanvas.height);
+  drops.forEach(d=>{
+    rctx.strokeStyle=`rgba(170,190,255,${d.op})`;rctx.lineWidth=1;
+    rctx.beginPath();rctx.moveTo(d.x,d.y);rctx.lineTo(d.x-2,d.y+d.len);rctx.stroke();
+    d.y+=d.speed;if(d.y>rainCanvas.height){d.y=-d.len;d.x=Math.random()*rainCanvas.width;}
+  });
+  requestAnimationFrame(drawRain);
+}
+initRain();drawRain();
+window.addEventListener('resize',initRain);
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const SUSPECTS=['DUKE HAUTDOG','MAXIMUM POWERS','BILL MONOPOLIS','SENATOR SCHMEAR','MRS. FEATHERTOSS','DR. JEAN SPLICER','RAFFLES THE CLOWN','ESPRESSA TOFFEEPOT','CECIL EDGAR VANDERTON'];
+const ITEMS=['FLASHLIGHT','CANDLESTICK','RAINBOW FLAG','HAMSTER WHEEL','ANIME VHS TAPE','JAR OF PICKLES','ONE COWBOY BOOT','CLEAN UNDERPANTS','5 DOLLAR GIFT CARD'];
+const PLACES=['ZOO','OLD BARN','DUCK POND','CITY HALL','HIPSTER CAFE','BOWLING ALLEY','VIDEO GAME MUSEUM','UNIVERSITY LIBRARY','ALBINO ALLIGATOR PIT'];
+const TIME_TO_SOLVE=300;
+
+const SEM={'DUKE HAUTDOG':'🎩','MAXIMUM POWERS':'💪','BILL MONOPOLIS':'🤑','SENATOR SCHMEAR':'🏛️','MRS. FEATHERTOSS':'🪶','DR. JEAN SPLICER':'🧬','RAFFLES THE CLOWN':'🤡','ESPRESSA TOFFEEPOT':'☕','CECIL EDGAR VANDERTON':'🧐'};
+const PLM={'ZOO':'🦁','OLD BARN':'🐄','DUCK POND':'🦆','CITY HALL':'🏛️','HIPSTER CAFE':'☕','BOWLING ALLEY':'🎳','VIDEO GAME MUSEUM':'🕹️','UNIVERSITY LIBRARY':'📚','ALBINO ALLIGATOR PIT':'🐊'};
+const ITM={'FLASHLIGHT':'🔦','CANDLESTICK':'🕯️','RAINBOW FLAG':'🏳️‍🌈','HAMSTER WHEEL':'🐹','ANIME VHS TAPE':'📼','JAR OF PICKLES':'🥒','ONE COWBOY BOOT':'🥾','CLEAN UNDERPANTS':'👙','5 DOLLAR GIFT CARD':'🎁'};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let state={};
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(min,max){return min+Math.floor(Math.random()*(max-min+1));}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function sample(arr,n){return shuffle(arr).slice(0,n);}
+
+function startGame(){
+  const suspects=shuffle(SUSPECTS),items=shuffle(ITEMS),places=shuffle(PLACES);
+  const liars=sample(suspects,ri(3,4));
+  const culprit=pick(suspects);
+  const clues={};
+
+  for(const who of suspects){
+    const isLiar=liars.includes(who);
+    clues[who]={_isLiar:isLiar};
+    for(const item of items){
+      const truthAns=(Math.random()<0.5)?places[items.indexOf(item)]:suspects[items.indexOf(item)];
+      if(!isLiar){clues[who][item]=truthAns;}
+      else{
+        let c;const pool=Math.random()<0.5?places:suspects;
+        do{c=pick(pool);}while(c===truthAns);clues[who][item]=c;
+      }
+    }
+    for(const sus of suspects){
+      const truthAns=(Math.random()<0.5)?places[suspects.indexOf(sus)]:items[suspects.indexOf(sus)];
+      if(!isLiar){clues[who][sus]=truthAns;}
+      else{
+        let c;const pool=Math.random()<0.5?places:items;
+        do{c=pick(pool);}while(c===truthAns);clues[who][sus]=c;
+      }
+    }
+  }
+
+  const zophieClues={};
+  for(const who of sample(suspects,ri(3,5))){
+    const isLiar=liars.includes(who);
+    const k=ri(1,3);
+    if(k===1){if(!isLiar){zophieClues[who]=culprit;}else{let c;do{c=pick(suspects);}while(c===culprit);zophieClues[who]=c;}}
+    else if(k===2){const rp=places[suspects.indexOf(culprit)];if(!isLiar){zophieClues[who]=rp;}else{let c;do{c=pick(places);}while(c===rp);zophieClues[who]=c;}}
+    else{const ri2=items[suspects.indexOf(culprit)];if(!isLiar){zophieClues[who]=ri2;}else{let c;do{c=pick(items);}while(c===ri2);zophieClues[who]=c;}}
+  }
+
+  state={suspects,items,places,liars,culprit,clues,zophieClues,
+    currentLocation:'TAXI',accusedSuspects:[],accusationsLeft:3,
+    known:[],visitedPlaces:{},notebookEntries:[],
+    startTime:Date.now(),endTime:Date.now()+TIME_TO_SOLVE*1000,
+    timerInt:null,gameOver:false};
+
+  showScreen('game-screen');
+  renderAll();
+  startTimer();
+}
+
+function startTimer(){
+  state.timerInt=setInterval(()=>{
+    if(state.gameOver){clearInterval(state.timerInt);return;}
+    const left=Math.max(0,state.endTime-Date.now());
+    const m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);
+    const el=document.getElementById('timer-display');
+    el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    el.classList.toggle('warn',left<60000);
+    if(left<=0){clearInterval(state.timerInt);triggerGameOver('time');}
+  },500);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── NOTEBOOK ─────────────────────────────────────────────────────────────────
+function openNotebook(){
+  document.getElementById('notebook-drawer').classList.add('open');
+  document.getElementById('nb-backdrop').classList.add('open');
+  document.getElementById('nb-badge').classList.remove('on');
+}
+function closeNotebook(){
+  document.getElementById('notebook-drawer').classList.remove('open');
+  document.getElementById('nb-backdrop').classList.remove('open');
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderAll(){renderLocStrip();renderScene();renderActions();renderNotebook();renderAccDots();}
+
+function renderLocStrip(){
+  const strip=document.getElementById('loc-strip');
+  strip.innerHTML='';
+  const taxi=document.createElement('div');
+  taxi.className='loc-card'+(state.currentLocation==='TAXI'?' active':'');
+  taxi.innerHTML=`<span class="lc-em">🚕</span><span class="lc-name">TAXI</span>`;
+  taxi.onclick=()=>goToTaxi();strip.appendChild(taxi);
+  for(const place of [...state.places].sort()){
+    const card=document.createElement('div');
+    let cls='loc-card';
+    if(state.currentLocation===place)cls+=' active';
+    if(state.visitedPlaces[place])cls+=' visited';
+    card.className=cls;
+    card.innerHTML=`<span class="lc-em">${PLM[place]||'📍'}</span><span class="lc-name">${place}</span>`;
+    card.onclick=()=>goTo(place);strip.appendChild(card);
+  }
+  const active=strip.querySelector('.loc-card.active');
+  if(active)setTimeout(()=>active.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}),50);
+}
+
+function renderScene(){
+  const content=document.getElementById('scene-content');
+  const bg=document.getElementById('scene-bg');
+  hideClue();content.innerHTML='';
+
+  if(state.currentLocation==='TAXI'){
+    bg.style.background='radial-gradient(ellipse 100% 80% at 50% 30%,#1a2e4a,#05101e 100%)';
+    content.innerHTML=`<div class="taxi-scene"><div class="taxi-big">🚕</div><div class="taxi-msg">Where to, Detective?</div><div class="taxi-hint">Swipe the bar above to choose a location</div></div>`;
+    return;
+  }
+  const place=state.currentLocation;
+  const pIdx=state.places.indexOf(place);
+  const suspect=state.suspects[pIdx];
+  const item=state.items[pIdx];
+  bg.style.background='radial-gradient(ellipse 100% 80% at 50% 30%,#2a1500,#0e0700 100%)';
+  if(!state.known.includes(suspect))state.known.push(suspect);
+  if(!state.known.includes(item))state.known.push(item);
+  if(!state.visitedPlaces[place]){
+    state.visitedPlaces[place]=true;
+    renderLocStrip();renderNotebook();
+  }
+  const isAccused=state.accusedSuspects.includes(suspect);
+  const div=document.createElement('div');div.className='suspect-scene';
+  div.innerHTML=`
+    <div class="sus-avatar">${SEM[suspect]||'🕵️'}</div>
+    <div class="sus-name">${suspect}</div>
+    <div class="sus-tags">
+      <span class="tag tag-place">${PLM[place]||'📍'} ${place}</span>
+      <span class="tag tag-item">${ITM[item]||'📦'} ${item}</span>
+    </div>
+    ${isAccused?`<div class="accused-banner">😤 Previously accused — they won't cooperate.</div>`:''}
+  `;
+  content.appendChild(div);
+}
+
+function renderActions(){
+  const primary=document.getElementById('actions-primary');
+  const cluesDiv=document.getElementById('actions-clues');
+  primary.innerHTML='';cluesDiv.innerHTML='';
+  if(state.currentLocation==='TAXI'){return;}
+
+  const place=state.currentLocation;
+  const pIdx=state.places.indexOf(place);
+  const suspect=state.suspects[pIdx];
+  const item=state.items[pIdx];
+  const isAccused=state.accusedSuspects.includes(suspect);
+
+  if(!isAccused){
+    const btnA=document.createElement('button');btnA.className='action-btn btn-accuse';
+    btnA.innerHTML=`<span class="btn-icon">⚖️</span> J'ACCUSE! (${state.accusationsLeft})`;
+    btnA.onclick=()=>confirmAccuse(suspect);primary.appendChild(btnA);
+
+    const btnZ=document.createElement('button');btnZ.className='action-btn btn-zophie';
+    btnZ.innerHTML=`<span class="btn-icon">🐱</span> Ask About Zophie`;
+    btnZ.onclick=()=>askZophie(suspect);primary.appendChild(btnZ);
+
+    const knowable=state.known.filter(t=>t!==suspect&&t!==item);
+    if(knowable.length>0){
+      const lbl=document.createElement('div');lbl.className='chips-label';lbl.textContent='Ask About';cluesDiv.appendChild(lbl);
+      const chips=document.createElement('div');chips.className='clue-chips';
+      knowable.forEach(thing=>{
+        const em=SEM[thing]||ITM[thing]||'❓';
+        const chip=document.createElement('div');chip.className='clue-chip';
+        chip.innerHTML=`<span class="cc-em">${em}</span>${thing}`;
+        chip.onclick=()=>askAbout(suspect,thing);chips.appendChild(chip);
+      });
+      cluesDiv.appendChild(chips);
+    }
+  }
+
+  const btnT=document.createElement('button');btnT.className='action-btn btn-taxi';
+  btnT.style.cssText='flex:none;width:100%;margin-top:6px;';
+  btnT.innerHTML=`<span class="btn-icon">🚕</span> Back to Taxi`;
+  btnT.onclick=()=>goToTaxi();
+  // Add to a new row
+  const taxiRow=document.createElement('div');taxiRow.className='actions-row';taxiRow.style.marginBottom='0';
+  taxiRow.appendChild(btnT);cluesDiv.appendChild(taxiRow);
+}
+
+function renderAccDots(){
+  const el=document.getElementById('acc-dots');el.innerHTML='';
+  for(let i=0;i<3;i++){
+    const d=document.createElement('div');d.className='acc-dot'+(i>=state.accusationsLeft?' used':'');el.appendChild(d);
+  }
+}
+
+function renderNotebook(){
+  const cs=document.getElementById('kc-suspects');
+  const ci=document.getElementById('kc-items');
+  cs.innerHTML='';ci.innerHTML='';
+  state.known.forEach(t=>{
+    const span=document.createElement('span');
+    if(SUSPECTS.includes(t)){span.className='kc sus';span.textContent=`${SEM[t]||'👤'} ${t.split(' ')[0]}`;cs.appendChild(span);}
+    else{span.className='kc itm';span.textContent=`${ITM[t]||'📦'} ${t}`;ci.appendChild(span);}
+  });
+  const nb=document.getElementById('nb-entries');nb.innerHTML='';
+  const divider=document.getElementById('nb-div');
+  divider.style.display=state.notebookEntries.length>0?'block':'none';
+  state.notebookEntries.slice().reverse().forEach(e=>{
+    const d=document.createElement('div');d.className='nb-entry '+(e.type||'');d.innerHTML=e.html;nb.appendChild(d);
+  });
+  if(state.notebookEntries.length>0&&!document.getElementById('notebook-drawer').classList.contains('open')){
+    const b=document.getElementById('nb-badge');b.textContent=Math.min(state.notebookEntries.length,99);b.classList.add('on');
+  }
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+function goTo(place){state.currentLocation=place;hideClue();renderAll();}
+function goToTaxi(){state.currentLocation='TAXI';hideClue();renderAll();}
+
+function askAbout(suspect,thing){
+  const clue=state.clues[suspect][thing];
+  if(!clue){
+    showClue('"No comment."',suspect);
+    state.notebookEntries.push({html:`<span class="who">${suspect.split(' ')[0]}</span>: <em>"No comment"</em> about <span class="what">${thing}</span>`});
+  } else {
+    const em=SEM[clue]||ITM[clue]||PLM[clue]||'❓';
+    showClue(`"${em} ${clue}"`,suspect);
+    if(!state.known.includes(clue)&&!PLACES.includes(clue))state.known.push(clue);
+    const tEm=SEM[thing]||ITM[thing]||'❓';
+    state.notebookEntries.push({html:`<span class="who">${suspect.split(' ')[0]}</span> on ${tEm} <span class="what">${thing}</span>: <em>"${clue}"</em>`});
+  }
+  renderNotebook();renderActions();
+}
+
+function askZophie(suspect){
+  if(!(suspect in state.zophieClues)){
+    showClue('"I know nothing about Zophie the Cat."',suspect);
+    state.notebookEntries.push({html:`<span class="who">${suspect.split(' ')[0]}</span>: knows <span class="what">nothing</span> about Zophie 🐱`});
+  } else {
+    const clue=state.zophieClues[suspect];
+    const em=SEM[clue]||ITM[clue]||PLM[clue]||'❓';
+    showClue(`"Zophie? I'd look for… ${em} ${clue}"`,suspect);
+    if(!state.known.includes(clue)&&!PLACES.includes(clue))state.known.push(clue);
+    state.notebookEntries.push({html:`🐱 <span class="who">${suspect.split(' ')[0]}</span>: <em>"${clue}"</em>`});
+  }
+  renderNotebook();renderActions();
+}
+
+function showClue(text,speaker){
+  document.getElementById('co-text').textContent=text;
+  document.getElementById('co-speaker').textContent=`— ${speaker}`;
+  document.getElementById('clue-overlay').classList.add('show');
+}
+function hideClue(){document.getElementById('clue-overlay').classList.remove('show');}
+
+function confirmAccuse(suspect){
+  document.getElementById('m-em').textContent=SEM[suspect]||'🕵️';
+  document.getElementById('m-title').textContent="J'Accuse!";
+  document.getElementById('m-body').textContent=`Are you certain it was ${suspect} who catnapped Zophie the Cat? You have ${state.accusationsLeft} accusation(s) remaining.`;
+  document.getElementById('m-confirm').onclick=()=>{closeModal();doAccuse(suspect);};
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+
+function doAccuse(suspect){
+  // Flash effect
+  const flash=document.createElement('div');flash.className='accuse-flash';document.body.appendChild(flash);
+  setTimeout(()=>flash.remove(),600);
+
+  state.accusationsLeft--;renderAccDots();
+  if(suspect===state.culprit){
+    state.gameOver=true;clearInterval(state.timerInt);
+    const elapsed=Math.floor((Date.now()-state.startTime)/1000);
+    const m=Math.floor(elapsed/60),s=elapsed%60;
+    const ci=state.suspects.indexOf(state.culprit);
+    showEnd(true,{elapsed:`${m}m ${s}s`,culprit:state.culprit,place:state.places[ci],item:state.items[ci]});
+  } else {
+    state.accusedSuspects.push(suspect);
+    showToast(`❌ Wrong! ${suspect.split(' ')[0]} is innocent.`);
+    state.notebookEntries.push({type:'wrong',html:`❌ Wrongly accused <span class="who">${suspect}</span>`});
+    if(state.accusationsLeft<=0){setTimeout(()=>triggerGameOver('accusations'),1500);}
+    else{renderAll();}
+  }
+}
+
+function triggerGameOver(reason){
+  state.gameOver=true;clearInterval(state.timerInt);
+  const ci=state.suspects.indexOf(state.culprit);
+  showEnd(false,{reason,culprit:state.culprit,place:state.places[ci],item:state.items[ci]});
+}
+
+function showEnd(win,data){
+  const sc=document.getElementById('end-screen');
+  sc.className='screen'+(win?' win':' lose');
+  document.getElementById('end-emoji').textContent=win?'🎉':'😿';
+  document.getElementById('end-title').textContent=win?'Case Closed!':'Case Cold…';
+  if(win){
+    document.getElementById('end-sub').innerHTML=`Brilliant work, Detective Camus!<br>You solved it in <strong>${data.elapsed}</strong>.`;
+  } else {
+    const msg=data.reason==='time'?'You ran out of time!':'Too many wrong accusations!';
+    document.getElementById('end-sub').textContent=`${msg} The culprit escaped into the night…`;
+  }
+  const ce=SEM[data.culprit]||'🕵️';
+  const pe=PLM[data.place]||'📍';
+  const ie=ITM[data.item]||'📦';
+  document.getElementById('end-reveal').innerHTML=`
+    <div class="er-label">It was…</div>
+    <div class="er-culprit">${ce} ${data.culprit}</div>
+    <div class="er-detail">at the ${pe} <strong>${data.place}</strong><br>with the ${ie} <strong>${data.item}</strong></div>`;
+  showScreen('end-screen');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
