@@ -75,6 +75,6 @@ jaccuse/
 
 Based on **J'Accuse!** (Project #38) from [*The Big Book of Small Python Projects*](https://inventwithpython.com/bigbookpython/) by **Al Sweigart**. This is an unofficial web adaptation with a new touch-friendly interface.
 
-## 📄 License.
+## 📄 License
 
 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](LICENSE). Free to share and adapt with credit, for non-commercial use, under the same license.
